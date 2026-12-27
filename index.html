@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>中文4 故事单元(一) Taskboard · 绘本风</title>
+<style>
+  :root {
+    --bg: #fdf6e9; --card: #fffdf9; --primary: #4a7c59; --primary-light: #eaf4ec;
+    --accent: #e07a5f; --accent-light: #fceee9; --honey: #f2cc8f; --honey-light: #fef7e6;
+    --text: #3d342f; --muted: #7f746d; --border: #e8dfd1; --locked: #f3ede4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); }
+  header { background: linear-gradient(135deg, #e07a5f, #f2a65a); color: #fff; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; box-shadow: 0 3px 12px rgba(224,122,95,0.22); border-bottom: 4px solid #f2cc8f; }
+  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.4px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn { border: none; border-radius: 12px; padding: 8px 14px; cursor: pointer; font-weight: 700; font-size: 0.9rem; transition: 0.2s; }
+  .btn-white { background: #fffdf9; color: var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .btn-white:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-outline { background: transparent; border: 1.5px solid rgba(255,255,255,0.85); color: #fff; }
+  .container { max-width: 1120px; margin: 22px auto; padding: 0 16px 48px; }
+  .card { background: var(--card); border-radius: 18px; padding: 18px 22px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(120,90,60,0.06); border: 2px solid var(--border); }
+  .card h2 { margin: 0 0 12px; font-size: 1.14rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .progress-wrap { background: #efe6d8; border-radius: 999px; height: 16px; overflow: hidden; margin: 10px 0; border: 1px solid #e2d6c3; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, #81b29a, #4a7c59); transition: width 0.35s ease; border-radius: 999px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+  .grid-15 { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .tick-item { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px; cursor: pointer; background: #fff; user-select: none; transition: 0.15s; font-size: 0.92rem; }
+  .tick-item:hover { border-color: var(--honey); }
+  .tick-item.checked { background: var(--primary-light); border-color: var(--primary); color: #2f5439; font-weight: 700; }
+  .tick-item input { accent-color: var(--primary); width: 17px; height: 17px; cursor: pointer; }
+  .badges-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badge { padding: 8px 14px; border-radius: 999px; font-size: 0.85rem; border: 1.5px solid var(--border); background: #f8f3eb; color: #a89d94; font-weight: 600; }
+  .badge.earned { background: var(--honey-light); border-color: #e6b86a; color: #8c5a18; box-shadow: 0 3px 8px rgba(242,204,143,0.45); }
+  .extension-locked { background: var(--locked); border: 2px dashed #d3c6b4; color: var(--muted); }
+  .extension-unlocked { background: linear-gradient(135deg, #fffaf0, #fef3c7); border: 2.5px solid #e0a458; }
+  .ext-card { background: #fffdf9; border: 2px solid var(--border); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+  .ext-card.checked { border-color: var(--accent); background: var(--accent-light); }
+  .hidden { display: none !important; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(61,52,47,0.52); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+  .modal { background: var(--card); border-radius: 20px; padding: 28px; max-width: 420px; width: 100%; box-shadow: 0 12px 32px rgba(0,0,0,0.18); text-align: center; border: 3px solid var(--honey); }
+  .modal input { width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: 12px; font-size: 1rem; margin: 14px 0; outline: none; }
+  .modal input:focus { border-color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th { background: #f8f1e5; font-weight: 700; position: sticky; top: 0; }
+  .tag-ok { color: #3d6f4b; font-weight: 700; }
+  .tag-wait { color: #a89d94; }
+  .table-scroll { max-height: 560px; overflow: auto; }
+  .link-box { background: #f8f1e5; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.86rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .sub-hint { font-size: 0.82rem; color: var(--muted); font-weight: normal; margin-left: 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📖 中文4 故事单元（小马过河 · 折筷子 · 猴子捞月亮）</h1>
+  <div class="header-actions">
+    <span id="currentUserLabel" style="font-weight:700;"></span>
+    <button class="btn btn-outline" onclick="switchUser()">切换/修改姓名</button>
+    <button class="btn btn-white hidden" id="toggleViewBtn" onclick="toggleTeacherView()">👨‍🏫 老师看板 (40槽位)</button>
+  </div>
+</header>
+
+<!-- 强制实名登录 -->
+<div id="loginModal" class="modal-bg hidden">
+  <div class="modal">
+    <h2 style="margin-top:0;">🌟 欢迎打开故事任务绘本！</h2>
+    <p style="color:var(--muted); font-size:0.94rem;">请输入你的<strong>真实姓名</strong>（英文名，或英文名+中文名），老师就能在看板上实时看到你的进度啦：</p>
+    <input id="nameInput" type="text" placeholder="例如：Alex Chen 陈小明" />
+    <button class="btn btn-accent" style="width:100%; padding:12px; font-size:1rem;" onclick="confirmLogin()">开始我的故事闯关</button>
+  </div>
+</div>
+
+<!-- 学生端视图 -->
+<div id="studentView" class="container">
+  <div class="card">
+    <h2>
+      <span>🎯 我的总进度（完成 Task 1–7 解锁 Task 8）</span>
+      <span id="overallPercent" style="color:var(--primary); font-size:1.3rem;">0%</span>
+    </h2>
+    <div class="progress-wrap"><div id="overallBar" class="progress-bar" style="width:0%"></div></div>
+    <div id="unlockHint" style="font-size:0.92rem; color:var(--muted);"></div>
+  </div>
+
+  <!-- 阶梯式徽章 -->
+  <div class="card">
+    <h2>🏅 我的阶梯徽章</h2>
+    <div id="badgesContainer" class="badges-row"></div>
+  </div>
+
+  <!-- Task 1: 练习册 1-5 -->
+  <div class="card">
+    <h2><span>Task 1｜📘 练习册（必做 5 项）</span><span id="wbCount">0/5</span></h2>
+    <div id="wbContainer" class="grid-5"></div>
+  </div>
+
+  <!-- Task 2: 阶梯阅读 15 -->
+  <div class="card">
+    <h2><span>Task 2｜📚 阶梯阅读（15 个 tick，最少完成 10 个达标）</span><span id="rdCount">0/15</span></h2>
+    <div id="rdContainer" class="grid-15"></div>
+  </div>
+
+  <!-- Task 3: 字词通关 -->
+  <div class="card">
+    <h2><span>Task 3｜🎮 字词通关（2 Wordwall + 2 Quiz）</span><span id="vocabCount">0/4</span></h2>
+    <div id="vocabContainer" class="grid-2"></div>
+  </div>
+
+  <!-- Task 4: 阅读理解 2 GF -->
+  <div class="card">
+    <h2><span>Task 4｜🧠 阅读理解（2 Google Forms）</span><span id="formsCount">0/2</span></h2>
+    <div id="formsContainer" class="grid-2"></div>
+  </div>
+
+  <!-- Task 5: Vocaroo -->
+  <div class="card">
+    <h2><span>Task 5｜🎙️ Vocaroo 声音剧场 <span class="sub-hint">（朗读 2 选 1 + 复述 2 选 1）</span></span><span id="audioCount">0/2 达标</span></h2>
+    <div id="audioStatus" style="font-size:0.85rem; color:var(--primary); margin-bottom:8px; font-weight:600;"></div>
+    <div id="audioContainer" class="grid-2"></div>
+  </div>
+
+  <!-- Task 6: 小剧场 -->
+  <div class="card">
+    <h2><span>Task 6｜🎭 小剧场（角色扮演 Focus）</span><span id="dramaCount">0/1</span></h2>
+    <label class="tick-item" id="dramaLabel" style="padding:14px;">
+      <input type="checkbox" id="dramaCheckbox" onchange="toggleDrama()" />
+      <div><strong>《猴子捞月亮》角色扮演 Class Presentation</strong><br><span style="font-size:0.82rem; color:var(--muted);">完成小组表演展示后打勾</span></div>
+    </label>
+  </div>
+
+  <!-- Task 7: 写作（3选1） -->
+  <div class="card">
+    <h2><span>Task 7｜✍️ 写作挑战 <span class="sub-hint">（3 选 1，必做 1 项）</span></span><span id="writingCount">0/1 达标</span></h2>
+    <div id="writingContainer" class="grid-3"></div>
+  </div>
+
+  <!-- Task 8: 拓展任务（1-7完成后解锁） -->
+  <div id="extCardWrap" class="card extension-locked">
+    <h2>
+      <span id="extTitle">🔒 Task 8｜终极创意工坊（完成 Task 1–7 后自动解锁）</span>
+      <span id="extCount">0/2</span>
+    </h2>
+    <p style="margin-top:0; font-size:0.92rem;">解锁后可选做 <strong>1 项或 2 项全部挑战</strong>：</p>
+    <div id="extContainer" class="grid-2"></div>
+  </div>
+</div>
+
+<!-- 老师端 40 槽位看板 -->
+<div id="teacherView" class="container hidden">
+  <div class="card">
+    <h2>
+      <span>👨‍🏫 老师实时监控看板（共 40 槽位 · 按填写姓名实时记录）</span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="pullFromCloud()">🔄 立即刷新</button>
+        <button class="btn btn-primary" onclick="exportCSV()">📥 导出 CSV 成绩单</button>
+        <button class="btn btn-accent" onclick="sortTeacher('progress')">按总进度排序</button>
+        <button class="btn btn-outline" style="color:var(--text); border-color:var(--border);" onclick="sortTeacher('slot')">按槽位排序</button>
+      </div>
+    </h2>
+
+    <div class="link-box">
+      <span>🔗 <strong>发给学生的专用链接（已隐藏老师看板入口）：</strong><code id="studentOnlyUrl"></code></span>
+      <button class="btn btn-primary" style="padding:5px 10px; font-size:0.82rem;" onclick="copyStudentLink()">复制学生链接</button>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>槽位</th><th>真实姓名</th><th>T1练习(5)</th><th>T2阅读(15)</th><th>T3字词(4)</th><th>T4阅读理解(2)</th><th>T5声音(朗1/复1)</th><th>T6小剧场</th><th>T7写作(3选1)</th><th>T8拓展解锁</th><th>徽章数</th><th>总进度</th>
+          </tr>
+        </thead>
+        <tbody id="teacherTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const SYNC_URL = "https://script.google.com/macros/s/AKfycbyy2bN_vgWiQ1eEvs_7urJYj4JBcTlJdTQeEkyEYYWI20ibJju03M3mEhiQ-7m56gTvzg/exec";
+
+const urlParams = new URLSearchParams(window.location.search);
+const IS_STUDENT_ONLY = urlParams.get("role") === "student";
+if (!IS_STUDENT_ONLY) document.getElementById("toggleViewBtn").classList.remove("hidden");
+
+const STORIES_2 = ["小马过河", "折筷子"];
+const WRITINGS = [
+  "1. 改写《小马过河》→《松鼠过河》",
+  "2. 《小马过河》读后感",
+  "3. 《折筷子》读后感"
+];
+const EXTENSIONS = [
+  { id: "mc", icon: "🧱", title: "MC 故事世界", desc: "在 Minecraft 中搭建《小马过河》或《猴子捞月亮》场景，录中文导览介绍。" },
+  { id: "comic", icon: "🎨", title: "Canva / Paper Comic", desc: "用 Canva 或纸质手绘一本故事迷你漫画，配上中文对话。" }
+];
+
+const STORAGE_KEY = "zh4_story_unit1_v1";
+let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {};
+let currentUser = localStorage.getItem("zh4_current_user_u1") || "";
+let teacherSortMode = "slot";
+
+function emptyRecord(name = "") {
+  return {
+    name,
+    wb: Array(5).fill(false),
+    rd: Array(15).fill(false),
+    vocab: Array(4).fill(false),
+    forms: Array(2).fill(false),
+    audio: Array(4).fill(false),
+    drama: false,
+    writing: Array(3).fill(false),
+    ext: { mc: false, comic: false }
+  };
+}
+
+function saveDB() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  if (!SYNC_URL || !currentUser || !db[currentUser]) return;
+  fetch(SYNC_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ name: currentUser, record: db[currentUser] })
+  }).catch(err => console.warn("同步稍后重试:", err));
+}
+
+async function pullFromCloud() {
+  if (!SYNC_URL) return;
+  try {
+    const res = await fetch(SYNC_URL + "?t=" + Date.now());
+    const json = await res.json();
+    if (json && json.status === "ok" && json.data) {
+      db = json.data;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      if (!document.getElementById("teacherView").classList.contains("hidden")) {
+        renderTeacher();
+      } else if (currentUser && db[currentUser]) {
+        renderStudent();
+      }
+    }
+  } catch (err) {
+    console.warn("拉取云端数据失败:", err);
+  }
+}
+
+function calcStats(rec) {
+  const wb = rec.wb.filter(Boolean).length;
+  const rd = rec.rd.filter(Boolean).length;
+  const vocab = rec.vocab.filter(Boolean).length;
+  const forms = rec.forms.filter(Boolean).length;
+  const audioRead = rec.audio.slice(0, 2).filter(Boolean).length;
+  const audioRetell = rec.audio.slice(2, 4).filter(Boolean).length;
+  const audioReq = Math.min(audioRead, 1) + Math.min(audioRetell, 1);
+  const audioDone = (audioRead >= 1 && audioRetell >= 1);
+  const drama = rec.drama ? 1 : 0;
+  const writingDoneCount = rec.writing.filter(Boolean).length;
+  const writingReq = Math.min(writingDoneCount, 1);
+  const extCount = Object.values(rec.ext).filter(Boolean).length;
+
+  const doneReq = wb + Math.min(rd, 10) + vocab + forms + audioReq + drama + writingReq;
+  const unlocked = (doneReq === 25);
+  const pct = Math.min(100, Math.round((doneReq / 25) * 100));
+
+  const badges = [
+    { label: "📘 练习小达人 (T1)", earned: wb === 5 },
+    { label: "🥉 阅读探险家 (10篇)", earned: rd >= 10 },
+    { label: "🥇 阅读大满贯 (15篇)", earned: rd >= 15 },
+    { label: "🎮 字词小冠军 (T3)", earned: vocab === 4 },
+    { label: "🧠 理解小侦探 (T4)", earned: forms === 2 },
+    { label: "🎙️ 声优小主播 (T5)", earned: audioDone },
+    { label: "🎭 舞台之星 (T6)", earned: drama === 1 },
+    { label: "✍️ 故事小作家 (T7)", earned: writingReq === 1 },
+    { label: "🏆 创意大师 (T8)", earned: unlocked && extCount >= 1 }
+  ];
+  return { wb, rd, vocab, forms, audioRead, audioRetell, audioReq, audioDone, drama, writingDoneCount, writingReq, extCount, doneReq, unlocked, pct, badges, earnedCount: badges.filter(b => b.earned).length };
+}
+
+function renderStudent() {
+  if (!currentUser || !db[currentUser]) {
+    document.getElementById("loginModal").classList.remove("hidden");
+    return;
+  }
+  document.getElementById("loginModal").classList.add("hidden");
+  document.getElementById("currentUserLabel").textContent = "👤 " + currentUser;
+
+  const rec = db[currentUser];
+  const st = calcStats(rec);
+
+  document.getElementById("overallPercent").textContent = st.pct + "%";
+  document.getElementById("overallBar").style.width = st.pct + "%";
+  document.getElementById("unlockHint").textContent = st.unlocked
+    ? "🎉 太棒啦！你已完成 Task 1–7，Task 8 终极创意工坊已解锁！"
+    : `距离解锁「Task 8 终极创意工坊」还差 ${25 - st.doneReq} 项最低要求任务。`;
+
+  document.getElementById("badgesContainer").innerHTML = st.badges
+    .map(b => `<div class="badge ${b.earned ? 'earned' : ''}">${b.label}</div>`).join("");
+
+  document.getElementById("wbCount").textContent = `${st.wb}/5`;
+  document.getElementById("wbContainer").innerHTML = rec.wb.map((v, i) => `
+    <label class="tick-item ${v ? 'checked' : ''}">
+      <input type="checkbox" ${v ? 'checked' : ''} onchange="toggleArr('wb', ${i})" /> 练习 ${i+1}
+    </label>`).join("");
+
+  document.getElementById("rdCount").textContent = `${st.rd}/15`;
+  document.getElementById("rdContainer").innerHTML = rec.rd.map((v, i) => `
+    <label class="tick-item ${v ? 'checked' : ''}" style="padding:7px 8px; justify-content:center;">
+      <input type="checkbox" ${v ? 'checked' : ''} onchange="toggleArr('rd', ${i})" /> ${i+1}
+    </label>`).join("");
+
+  document.getElementById("vocabCount").textContent = `${st.vocab}/4`;
+  document.getElementById("vocabContainer").innerHTML = STORIES_2.map((s, i) => `
+    <label class="tick-item ${rec.vocab[i] ? 'checked' : ''}">
+      <input type="checkbox" ${rec.vocab[i] ? 'checked' : ''} onchange="toggleArr('vocab', ${i})" /> Wordwall · ${s}
+    </label>
+    <label class="tick-item ${rec.vocab[i+2] ? 'checked' : ''}">
+      <input type="checkbox" ${rec.vocab[i+2] ? 'checked' : ''} onchange="toggleArr('vocab', ${i+2})" /> Quiz · ${s}
+    </label>`).join("");
+
+  document.getElementById("formsCount").textContent = `${st.forms}/2`;
+  document.getElementById("formsContainer").innerHTML = STORIES_2.map((s, i) => `
+    <label class="tick-item ${rec.forms[i] ? 'checked' : ''}">
+      <input type="checkbox" ${rec.forms[i] ? 'checked' : ''} onchange="toggleArr('forms', ${i})" /> Google Form · ${s}
+    </label>`).join("");
+
+  document.getElementById("audioCount").textContent = st.audioDone ? "已达标 ✅" : `${st.audioReq}/2 达标`;
+  document.getElementById("audioStatus").textContent = st.audioDone
+    ? `✅ 已达标！（朗读 ${st.audioRead}/2，复述 ${st.audioRetell}/2）`
+    : `当前进度：朗读 ${st.audioRead}/1（2选1），复述 ${st.audioRetell}/1（2选1）`;
+  document.getElementById("audioContainer").innerHTML = STORIES_2.map((s, i) => `
+    <label class="tick-item ${rec.audio[i] ? 'checked' : ''}">
+      <input type="checkbox" ${rec.audio[i] ? 'checked' : ''} onchange="toggleArr('audio', ${i})" /> 朗读 · ${s}
+    </label>
+    <label class="tick-item ${rec.audio[i+2] ? 'checked' : ''}">
+      <input type="checkbox" ${rec.audio[i+2] ? 'checked' : ''} onchange="toggleArr('audio', ${i+2})" /> 复述 · ${s}
+    </label>`).join("");
+
+  document.getElementById("dramaCount").textContent = `${st.drama}/1`;
+  document.getElementById("dramaCheckbox").checked = rec.drama;
+  document.getElementById("dramaLabel").className = "tick-item " + (rec.drama ? "checked" : "");
+
+  document.getElementById("writingCount").textContent = st.writingReq === 1 ? "已达标 ✅" : "0/1 达标";
+  document.getElementById("writingContainer").innerHTML = WRITINGS.map((w, i) => `
+    <label class="tick-item ${rec.writing[i] ? 'checked' : ''}">
+      <input type="checkbox" ${rec.writing[i] ? 'checked' : ''} onchange="toggleArr('writing', ${i})" /> ${w}
+    </label>`).join("");
+
+  const extWrap = document.getElementById("extCardWrap");
+  extWrap.className = "card " + (st.unlocked ? "extension-unlocked" : "extension-locked");
+  document.getElementById("extTitle").textContent = st.unlocked
+    ? "🔓 Task 8｜终极创意工坊（已解锁！任选 1 或 2 项挑战）"
+    : "🔒 Task 8｜终极创意工坊（完成 Task 1–7 后自动解锁）";
+  document.getElementById("extCount").textContent = `${st.extCount}/2`;
+  document.getElementById("extContainer").innerHTML = EXTENSIONS.map(e => `
+    <label class="ext-card ${rec.ext[e.id] ? 'checked' : ''}" style="${st.unlocked ? 'cursor:pointer;' : 'opacity:0.62; pointer-events:none;'}">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" ${rec.ext[e.id] ? 'checked' : ''} ${st.unlocked ? '' : 'disabled'} onchange="toggleExt('${e.id}')" />
+        <strong>${e.icon} ${e.title}</strong>
+      </div>
+      <div style="font-size:0.86rem; color:var(--muted); margin-left:24px; line-height:1.45;">${e.desc}</div>
+    </label>`).join("");
+}
+
+function toggleArr(key, idx) { db[currentUser][key][idx] = !db[currentUser][key][idx]; saveDB(); renderStudent(); }
+function toggleDrama() { db[currentUser].drama = !db[currentUser].drama; saveDB(); renderStudent(); }
+function toggleExt(id) { db[currentUser].ext[id] = !db[currentUser].ext[id]; saveDB(); renderStudent(); }
+
+function confirmLogin() {
+  const val = document.getElementById("nameInput").value.trim();
+  if (!val) { alert("请先输入真实姓名（英文名，或英文名+中文名）"); return; }
+  if (!db[val] && Object.keys(db).length >= 40) { alert("40 个槽位已满，请联系老师！"); return; }
+  currentUser = val;
+  if (!db[currentUser]) db[currentUser] = emptyRecord(currentUser);
+  localStorage.setItem("zh4_current_user_u1", currentUser);
+  saveDB();
+  renderStudent();
+}
+
+function switchUser() {
+  document.getElementById("nameInput").value = "";
+  document.getElementById("loginModal").classList.remove("hidden");
+}
+
+function toggleTeacherView() {
+  if (IS_STUDENT_ONLY) return;
+  const sv = document.getElementById("studentView");
+  const tv = document.getElementById("teacherView");
+  const btn = document.getElementById("toggleViewBtn");
+  if (tv.classList.contains("hidden")) {
+    sv.classList.add("hidden"); tv.classList.remove("hidden");
+    btn.textContent = "🔙 返回学生端";
+    renderTeacher();
+    pullFromCloud();
+  } else {
+    tv.classList.add("hidden"); sv.classList.remove("hidden");
+    btn.textContent = "👨‍🏫 老师看板 (40槽位)";
+    renderStudent();
+  }
+}
+
+function sortTeacher(mode) { teacherSortMode = mode; renderTeacher(); }
+
+function renderTeacher() {
+  const baseUrl = window.location.href.split("?")[0];
+  document.getElementById("studentOnlyUrl").textContent = baseUrl + "?role=student";
+  const names = Object.keys(db);
+  let rows = [];
+  for (let i = 0; i < 40; i++) {
+    rows.push(i < names.length ? { slot: i+1, rec: db[names[i]], st: calcStats(db[names[i]]) } : { slot: i+1, rec: null, st: null });
+  }
+  if (teacherSortMode === "progress") rows.sort((a, b) => (b.st ? b.st.pct : -1) - (a.st ? a.st.pct : -1));
+  document.getElementById("teacherTableBody").innerHTML = rows.map(r => {
+    if (!r.rec) return `<tr><td>${r.slot}</td><td style="color:#c4b8aa;">（空位 - 待填写实名登录）</td><td colspan="10" style="color:#e5dacb;">—</td></tr>`;
+    const s = r.st;
+    return `<tr>
+      <td>${r.slot}</td>
+      <td><strong>${r.rec.name}</strong></td>
+      <td>${s.wb}/5</td>
+      <td>${s.rd}/15 ${s.rd>=15?'🥇':s.rd>=10?'🥉':''}</td>
+      <td>${s.vocab}/4</td>
+      <td>${s.forms}/2</td>
+      <td>${s.audioDone ? `<span class="tag-ok">朗${s.audioRead}/复${s.audioRetell} ✅</span>` : `朗${s.audioRead}/复${s.audioRetell}`}</td>
+      <td>${s.drama ? '✅' : '—'}</td>
+      <td>${s.writingReq ? `<span class="tag-ok">已做${s.writingDoneCount}篇 ✅</span>` : '—'}</td>
+      <td>${s.unlocked ? `<span class="tag-ok">已解锁(${s.extCount}/2)</span>` : '<span class="tag-wait">未解锁</span>'}</td>
+      <td>${s.earnedCount}/9</td>
+      <td><strong>${s.pct}%</strong></td>
+    </tr>`;
+  }).join("");
+}
+
+function copyStudentLink() {
+  navigator.clipboard.writeText(document.getElementById("studentOnlyUrl").textContent)
+    .then(() => alert("已复制学生专用链接！发给学生后，他们将看不到老师看板按钮。"));
+}
+
+function exportCSV() {
+  const header = "槽位,真实姓名,T1练习(5),T2阅读(15),T3字词(4),T4阅读理解(2),T5朗读(2选1),T5复述(2选1),T6小剧场(1),T7写作(3选1),T8解锁,T8完成数,徽章数,总进度%\n";
+  const lines = Object.keys(db).map((name, i) => {
+    const s = calcStats(db[name]);
+    return `${i+1},"${name}",${s.wb},${s.rd},${s.vocab},${s.forms},${s.audioRead},${s.audioRetell},${s.drama},${s.writingDoneCount},${s.unlocked?'是':'否'},${s.extCount},${s.earnedCount},${s.pct}`;
+  });
+  const blob = new Blob(["\uFEFF" + header + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "中文4_故事单元一_进度看板.csv";
+  a.click();
+}
+
+renderStudent();
+pullFromCloud();
+setInterval(() => {
+  if (!document.getElementById("teacherView").classList.contains("hidden")) {
+    pullFromCloud();
+  }
+}, 15000);
+</script>
+</body>
+</html>
